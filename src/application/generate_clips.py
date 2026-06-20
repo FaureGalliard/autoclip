@@ -8,8 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from autoclip.domain.models import Clip
-from autoclip.domain.ports import (
+from domain.models import Clip
+from domain.ports import (
     ClipSelectorPort,
     ProgressReporter,
     RendererPort,

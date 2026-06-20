@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QThread, pyqtSignal
 
-from autoclip.application.generate_clips import GenerateClipsUseCase
+from application.generate_clips import GenerateClipsUseCase
 
 
 class GenerateClipsWorker(QThread):

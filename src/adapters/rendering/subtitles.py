@@ -5,7 +5,7 @@ ahora los subtítulos de cada clip se construyen en memoria desde la Transcripti
 """
 from __future__ import annotations
 
-from autoclip.domain.models import Segment
+from domain.models import Segment
 
 
 def _format_srt_time(seconds: float) -> str:

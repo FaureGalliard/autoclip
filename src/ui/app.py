@@ -20,9 +20,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from autoclip.application.generate_clips import GenerateClipsUseCase
-from autoclip.ui.styles import STYLE_SHEET
-from autoclip.ui.worker import GenerateClipsWorker
+from application.generate_clips import GenerateClipsUseCase
+from ui.styles import STYLE_SHEET
+from ui.worker import GenerateClipsWorker
 
 _SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
 

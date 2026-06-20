@@ -11,10 +11,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Empaquetado / instalación editable
+*.egg-info/
+.eggs/
+
 # Build / PyInstaller
 build/
 dist/
-*.spec
 
 # Modelos descargados y archivos temporales
 models/

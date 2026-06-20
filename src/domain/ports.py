@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable, Protocol
 
-from autoclip.domain.models import Clip, Transcription
+from domain.models import Clip, Transcription
 
 # Callback de progreso de transcripción: recibe una fracción 0.0–1.0.
 TranscribeProgress = Callable[[float], None]

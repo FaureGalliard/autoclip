@@ -6,9 +6,9 @@ import re
 
 from google import genai
 
-from autoclip.adapters.selection.prompts import build_clip_selection_prompt
-from autoclip.config import Settings
-from autoclip.domain.models import Clip, Transcription
+from adapters.selection.prompts import build_clip_selection_prompt
+from config import Settings
+from domain.models import Clip, Transcription
 
 _JSON_FENCE_RE = re.compile(r"```json\n?|```")
 

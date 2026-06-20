@@ -22,9 +22,10 @@ class Settings:
     gemini_model: str = "gemini-2.5-flash"
 
     # --- Whisper ---
+    # device/compute "auto" => GPU (cuda/float16) si está disponible, si no CPU (int8).
     whisper_model_size: str = "small"
-    whisper_device: str = "cpu"
-    whisper_compute_type: str = "int8"
+    whisper_device: str = "auto"
+    whisper_compute_type: str = "auto"
     whisper_language: str = "es"
     whisper_beam_size: int = 5
 
@@ -53,7 +54,11 @@ class Settings:
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
             raise ValueError(
-                "Falta GEMINI_API_KEY. Crea un archivo .env con "
-                "GEMINI_API_KEY=tu_api_key (ver .env.example)."
+                "Falta GEMINI_API_KEY. Crea un archivo .env en la raíz con "
+                "GEMINI_API_KEY=tu_api_key."
             )
-        return cls(gemini_api_key=api_key)
+        return cls(
+            gemini_api_key=api_key,
+            whisper_device=os.getenv("WHISPER_DEVICE", "auto"),
+            whisper_compute_type=os.getenv("WHISPER_COMPUTE_TYPE", "auto"),
+        )

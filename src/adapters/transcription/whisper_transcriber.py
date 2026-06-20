@@ -5,9 +5,9 @@ from pathlib import Path
 
 from faster_whisper import WhisperModel
 
-from autoclip.config import Settings
-from autoclip.domain.models import Segment, Transcription
-from autoclip.domain.ports import TranscribeProgress
+from config import Settings
+from domain.models import Segment, Transcription
+from domain.ports import TranscribeProgress
 
 
 class WhisperTranscriber:
@@ -19,13 +19,51 @@ class WhisperTranscriber:
         """Carga perezosa e idempotente del modelo (solo la primera vez)."""
         if self._model is None:
             self._settings.models_dir.mkdir(parents=True, exist_ok=True)
-            self._model = WhisperModel(
+            device, compute_type = self._resolve_device()
+            self._model = self._build_model(device, compute_type)
+        return self._model
+
+    def _build_model(self, device: str, compute_type: str) -> WhisperModel:
+        """Crea el modelo; si la GPU falla (sin CUDA/cuDNN), cae a CPU."""
+        try:
+            return WhisperModel(
                 self._settings.whisper_model_size,
-                device=self._settings.whisper_device,
-                compute_type=self._settings.whisper_compute_type,
+                device=device,
+                compute_type=compute_type,
                 download_root=str(self._settings.models_dir),
             )
-        return self._model
+        except Exception as e:  # noqa: BLE001 - degradamos a CPU ante cualquier fallo de GPU
+            if device == "cpu":
+                raise
+            print(f"No se pudo iniciar Whisper en '{device}' ({e}). Usando CPU.")
+            return WhisperModel(
+                self._settings.whisper_model_size,
+                device="cpu",
+                compute_type="int8",
+                download_root=str(self._settings.models_dir),
+            )
+
+    def _resolve_device(self) -> tuple[str, str]:
+        """Traduce 'auto' a un device/compute_type concretos."""
+        device = self._settings.whisper_device
+        if device == "auto":
+            device = "cuda" if self._cuda_available() else "cpu"
+
+        compute_type = self._settings.whisper_compute_type
+        if compute_type == "auto":
+            compute_type = "float16" if device == "cuda" else "int8"
+
+        return device, compute_type
+
+    @staticmethod
+    def _cuda_available() -> bool:
+        """Detecta GPUs CUDA vía ctranslate2 (backend de faster-whisper)."""
+        try:
+            from ctranslate2 import get_cuda_device_count
+
+            return get_cuda_device_count() > 0
+        except Exception:  # noqa: BLE001 - sin CUDA disponible
+            return False
 
     def transcribe(
         self, video_path: Path, on_progress: TranscribeProgress | None = None

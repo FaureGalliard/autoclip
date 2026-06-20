@@ -8,22 +8,37 @@ Desarrollado por [fauregalliard](https://github.com/fauregalliard).
 
 ## ✨ Características
 
-- **Transcripción automática** del audio con [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (modelo `small`, español).
+- **Transcripción automática** del audio con [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (modelo `small`, español), con **aceleración GPU automática** (CUDA si está disponible, si no CPU).
 - **Selección inteligente de clips** con **Google Gemini 2.5 Flash**: divide el video en segmentos contiguos de 60–90 s que cubren todo el contenido.
-- **Render vertical 1080×1920** con `ffmpeg` (fondo negro, subtítulos incrustados y rótulo de parte).
+- **Render vertical 1080×1920** en una sola pasada de `ffmpeg` (fondo negro, subtítulos incrustados y rótulo de parte).
 - **Interfaz gráfica** en PyQt6 con barra de progreso en vivo.
 
 ---
 
 ## 🧩 Arquitectura
 
-| Archivo | Responsabilidad |
-|---|---|
-| `main.py` | Interfaz gráfica (PyQt6) y orquestación en un hilo aparte (`QThread`). |
-| `ai_engine.py` | Transcripción (Whisper) y selección de clips (Gemini). |
-| `video_processor.py` | Recorte, escalado vertical, subtítulos y render con ffmpeg. |
+Arquitectura **hexagonal (Ports & Adapters)**. Las dependencias apuntan siempre
+hacia el núcleo: `ui → application → domain`, y los adaptadores implementan los
+*ports* que define el dominio. El código vive en `src/` y se ejecuta con
+`python main.py`.
 
-**Flujo:** Video → Whisper (transcripción + `.srt`) → Gemini (JSON de clips) → ffmpeg (render) → `clips_generados/`.
+```
+├── main.py                # punto de entrada (composition root)
+└── src/
+    ├── config.py          # Settings: env, rutas y parámetros (única fuente de verdad)
+    ├── domain/            # núcleo puro
+    │   ├── models.py      # Clip, Segment, Transcription
+    │   └── ports.py       # contratos: Transcriber, ClipSelector, Renderer, ProgressReporter
+    ├── application/
+    │   └── generate_clips.py  # caso de uso que orquesta los ports
+    ├── adapters/          # implementaciones concretas
+    │   ├── transcription/ # Whisper (GPU/CPU auto)
+    │   ├── selection/     # Gemini (+ prompts)
+    │   └── rendering/     # ffmpeg en una pasada (+ subtítulos)
+    └── ui/                # adaptador de entrada (PyQt6)
+```
+
+**Flujo:** Video → Whisper (transcripción) → Gemini (JSON de clips) → ffmpeg (render) → `clips_generados/`.
 
 ---
 
@@ -51,17 +66,13 @@ pip install -r requirements.txt
 AutoClip usa la API de Google Gemini. Necesitas una API key gratuita desde
 [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-1. Copia el archivo de ejemplo:
+Crea un archivo `.env` en la raíz del proyecto con tu clave:
 
-   ```bash
-   copy .env.example .env
-   ```
+```env
+GEMINI_API_KEY=tu_api_key_aqui
+```
 
-2. Edita `.env` y coloca tu clave:
-
-   ```env
-   GEMINI_API_KEY=tu_api_key_aqui
-   ```
+> Opcional: `WHISPER_DEVICE` y `WHISPER_COMPUTE_TYPE` para forzar GPU/CPU (por defecto `auto`).
 
 > ⚠️ El archivo `.env` está en `.gitignore` y **no debe subirse** al repositorio.
 
@@ -102,4 +113,4 @@ El ejecutable quedará en `dist/`.
 
 ## 🛠️ Tecnologías
 
-PyQt6 · faster-whisper · google-genai (Gemini) · moviepy · ffmpeg (imageio-ffmpeg)
+PyQt6 · faster-whisper · google-genai (Gemini) · ffmpeg (imageio-ffmpeg)
