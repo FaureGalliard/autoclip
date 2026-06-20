@@ -7,7 +7,7 @@ STYLE_SHEET = """
     QLabel#Subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 15px; }
     QLineEdit { border: 2px solid #dcdde1; border-radius: 8px; padding: 10px; background-color: #ffffff; font-size: 13px;}
     QLineEdit:focus { border: 2px solid #445ade; }
-    QPushButton { background-color: #2c3e50; color: white; border-radius: 8px; padding: 10px 20px; font-weight: bold; font-size: 13px; transition: 0.3s;}
+    QPushButton { background-color: #2c3e50; color: white; border-radius: 8px; padding: 10px 20px; font-weight: bold; font-size: 13px;}
     QPushButton:hover { background-color: #34495e; }
     QPushButton:disabled { background-color: #bdc3c7; color: #7f8c8d; }
     QPushButton#PrimaryBtn { background-color: #445ade; font-size: 14px; padding: 12px;}
