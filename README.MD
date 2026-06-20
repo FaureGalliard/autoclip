@@ -11,7 +11,7 @@ Desarrollado por [fauregalliard](https://github.com/fauregalliard).
 - **Transcripción automática** del audio con [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (modelo `small`, español), con **aceleración GPU automática** (CUDA si está disponible, si no CPU).
 - **Selección inteligente de clips** con **Google Gemini 2.5 Flash**: divide el video en segmentos contiguos de 60–90 s que cubren todo el contenido.
 - **Render vertical 1080×1920** en una sola pasada de `ffmpeg` (fondo negro, subtítulos incrustados y rótulo de parte).
-- **Interfaz gráfica** en PyQt6 con barra de progreso en vivo.
+- **Interfaz gráfica** en PySide6 con barra de progreso en vivo e **interfaz multiidioma** (es/en) vía el sistema de traducciones nativo de Qt.
 
 ---
 
@@ -35,7 +35,8 @@ hacia el núcleo: `ui → application → domain`, y los adaptadores implementan
     │   ├── transcription/ # Whisper (GPU/CPU auto)
     │   ├── selection/     # Gemini (+ prompts)
     │   └── rendering/     # ffmpeg en una pasada (+ subtítulos)
-    └── ui/                # adaptador de entrada (PyQt6)
+    └── ui/                # adaptador de entrada (PySide6)
+        └── i18n/          # traducciones .ts (fuente) y .qm (compiladas)
 ```
 
 **Flujo:** Video → Whisper (transcripción) → Gemini (JSON de clips) → ffmpeg (render) → `clips_generados/`.
@@ -101,6 +102,22 @@ El ejecutable quedará en `dist/`.
 
 ---
 
+## 🌐 Traducciones (i18n)
+
+La interfaz usa el sistema nativo de Qt (`tr()` + `QTranslator`). El idioma fuente
+es español; el inglés vive en `src/ui/i18n/app_en.ts` (editable) compilado a `.qm`.
+
+Para regenerar tras cambiar textos de la UI:
+
+```bash
+# 1. Extraer los textos nuevos desde el código a los .ts
+pyside6-lupdate src/ui/app.py -ts src/ui/i18n/app_en.ts
+# 2. Traducir en el .ts (a mano o con Qt Linguist) y compilar a .qm
+pyside6-lrelease src/ui/i18n/app_en.ts -qm src/ui/i18n/app_en.qm
+```
+
+---
+
 ## 📁 Carpetas generadas
 
 | Carpeta | Contenido |
@@ -113,4 +130,4 @@ El ejecutable quedará en `dist/`.
 
 ## 🛠️ Tecnologías
 
-PyQt6 · faster-whisper · google-genai (Gemini) · ffmpeg (imageio-ffmpeg)
+PySide6 · faster-whisper · google-genai (Gemini) · ffmpeg (imageio-ffmpeg)

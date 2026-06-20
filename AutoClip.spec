@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import copy_metadata
 
-datas = []
+datas = [('src/ui/i18n/*.qm', 'ui/i18n')]
 datas += copy_metadata('imageio')
 datas += copy_metadata('imageio-ffmpeg')
 

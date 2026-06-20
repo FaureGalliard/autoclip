@@ -22,7 +22,10 @@ class TranscriberPort(Protocol):
     """Convierte un video en una transcripción con timestamps."""
 
     def transcribe(
-        self, video_path: Path, on_progress: TranscribeProgress | None = None
+        self,
+        video_path: Path,
+        language: str | None = None,
+        on_progress: TranscribeProgress | None = None,
     ) -> Transcription: ...
 
 

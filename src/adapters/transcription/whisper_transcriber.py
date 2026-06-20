@@ -66,13 +66,16 @@ class WhisperTranscriber:
             return False
 
     def transcribe(
-        self, video_path: Path, on_progress: TranscribeProgress | None = None
+        self,
+        video_path: Path,
+        language: str | None = None,
+        on_progress: TranscribeProgress | None = None,
     ) -> Transcription:
         model = self._load()
         segments_gen, info = model.transcribe(
             str(video_path),
             beam_size=self._settings.whisper_beam_size,
-            language=self._settings.whisper_language,
+            language=language or self._settings.whisper_language,
         )
 
         segments: list[Segment] = []

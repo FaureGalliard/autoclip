@@ -36,7 +36,10 @@ class GenerateClipsUseCase:
         self._renderer = renderer
 
     def execute(
-        self, video_path: Path, progress: ProgressReporter
+        self,
+        video_path: Path,
+        progress: ProgressReporter,
+        language: str | None = None,
     ) -> GenerateClipsResult:
         progress.report(5, "Cargando modelos de IA...")
 
@@ -44,7 +47,9 @@ class GenerateClipsUseCase:
             percent = int(fraction * 100)
             progress.report(10 + int(fraction * 50), f"Transcribiendo audio... {percent}%")
 
-        transcription = self._transcriber.transcribe(video_path, on_progress=on_transcribe)
+        transcription = self._transcriber.transcribe(
+            video_path, language=language, on_progress=on_transcribe
+        )
 
         progress.report(65, "Analizando mejores momentos con Gemini...")
         clips = self._selector.select(transcription)

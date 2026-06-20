@@ -11,7 +11,7 @@ import sys
 # El código vive en src/ (estilo Next.js); lo añadimos al path de imports.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from adapters.rendering.ffmpeg_renderer import FfmpegRenderer
 from adapters.selection.gemini_selector import GeminiSelector
