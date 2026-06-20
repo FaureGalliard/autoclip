@@ -1,0 +1,22 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables de entorno (NO subir la API key)
+.env
+
+# Cache de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build / PyInstaller
+build/
+dist/
+*.spec
+
+# Modelos descargados y archivos temporales
+models/
+temp/
+clips_generados/
