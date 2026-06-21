@@ -1,133 +1,146 @@
 # 🎬 AutoClip
 
-Aplicación de escritorio que convierte un video largo en **clips verticales (9:16)** listos para TikTok, Reels y YouTube Shorts — con subtítulos quemados y rótulo "Parte N", de forma totalmente automática.
+Desktop app that turns a long video into **vertical clips (9:16)** ready for TikTok, Reels and YouTube Shorts — with burned-in subtitles and a "Part N" label, fully automatically.
 
-Desarrollado por [fauregalliard](https://github.com/fauregalliard).
-
----
-
-## ✨ Características
-
-- **Transcripción automática** del audio con [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (modelo `small`, español), con **aceleración GPU automática** (CUDA si está disponible, si no CPU).
-- **Selección inteligente de clips** con **Google Gemini 2.5 Flash**: divide el video en segmentos contiguos de 60–90 s que cubren todo el contenido.
-- **Render vertical 1080×1920** en una sola pasada de `ffmpeg` (fondo negro, subtítulos incrustados y rótulo de parte).
-- **Interfaz gráfica** en PySide6 con barra de progreso en vivo e **interfaz multiidioma** (es/en) vía el sistema de traducciones nativo de Qt.
+Built by [fauregalliard](https://github.com/fauregalliard).
 
 ---
 
-## 🧩 Arquitectura
+## ✨ Features
 
-Arquitectura **hexagonal (Ports & Adapters)**. Las dependencias apuntan siempre
-hacia el núcleo: `ui → application → domain`, y los adaptadores implementan los
-*ports* que define el dominio. El código vive en `src/` y se ejecuta con
-`python main.py`.
+- **Automatic transcription** of the audio with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (`small` model), with **automatic GPU acceleration** (CUDA if available, otherwise CPU).
+- **Smart clip selection** with **Google Gemini 2.5 Flash**: splits the video into contiguous 60–90 s segments covering the whole content.
+- **Vertical 1080×1920 rendering** in a single `ffmpeg` pass (black background, burned-in subtitles and part label).
+- **Graphical interface** in PySide6 with a live progress bar and a **multilingual UI** (es/en) via Qt's native translation system.
+
+---
+
+## 🧩 Architecture
+
+**Hexagonal (Ports & Adapters)** architecture. Dependencies always point toward the
+core: `ui → application → domain`, and adapters implement the *ports* defined by the
+domain. The code lives in `src/` and runs with `python main.py`.
 
 ```
-├── main.py                # punto de entrada (composition root)
+├── main.py                # entry point (composition root)
 └── src/
-    ├── config.py          # Settings: env, rutas y parámetros (única fuente de verdad)
-    ├── domain/            # núcleo puro
+    ├── config.py          # Settings: env, paths and parameters (single source of truth)
+    ├── domain/            # pure core
     │   ├── models.py      # Clip, Segment, Transcription
-    │   └── ports.py       # contratos: Transcriber, ClipSelector, Renderer, ProgressReporter
+    │   └── ports.py       # contracts: Transcriber, ClipSelector, Renderer, ProgressReporter
     ├── application/
-    │   └── generate_clips.py  # caso de uso que orquesta los ports
-    ├── adapters/          # implementaciones concretas
+    │   └── generate_clips.py  # use case that orchestrates the ports
+    ├── adapters/          # concrete implementations
     │   ├── transcription/ # Whisper (GPU/CPU auto)
     │   ├── selection/     # Gemini (+ prompts)
-    │   └── rendering/     # ffmpeg en una pasada (+ subtítulos)
-    └── ui/                # adaptador de entrada (PySide6)
-        └── i18n/          # traducciones .ts (fuente) y .qm (compiladas)
+    │   └── rendering/     # single-pass ffmpeg (+ subtitles)
+    └── ui/                # input adapter (PySide6)
+        └── i18n/          # translations: .ts (source) and .qm (compiled)
 ```
 
-**Flujo:** Video → Whisper (transcripción) → Gemini (JSON de clips) → ffmpeg (render) → `clips_generados/`.
+**Flow:** Video → Whisper (transcription) → Gemini (clip JSON) → ffmpeg (render) → `clips_generados/`.
 
 ---
 
-## 🚀 Instalación
+## 🚀 Installation
 
-> Requiere **Python 3.10+** en Windows.
+> Requires **Python 3.10+** on Windows.
 
 ```bash
-# 1. Clonar el repositorio
+# 1. Clone the repository
 git clone https://github.com/fauregalliard/autoclip.git
 cd autoclip
 
-# 2. Crear y activar un entorno virtual
+# 2. Create and activate a virtual environment
 python -m venv .venv
 .venv\Scripts\activate
 
-# 3. Instalar dependencias
+# 3. Install dependencies
 pip install -r requirements.txt
 ```
 
 ---
 
-## 🔑 Configuración de la API Key
+## 🔑 API Key setup
 
-AutoClip usa la API de Google Gemini. Necesitas una API key gratuita desde
+AutoClip uses the Google Gemini API. You need a free API key from
 [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-Crea un archivo `.env` en la raíz del proyecto con tu clave:
+Create a `.env` file in the project root with your key:
 
 ```env
-GEMINI_API_KEY=tu_api_key_aqui
+GEMINI_API_KEY=your_api_key_here
 ```
 
-> Opcional: `WHISPER_DEVICE` y `WHISPER_COMPUTE_TYPE` para forzar GPU/CPU (por defecto `auto`).
+> Optional: `WHISPER_DEVICE` and `WHISPER_COMPUTE_TYPE` to force GPU/CPU (default `auto`).
 
-> ⚠️ El archivo `.env` está en `.gitignore` y **no debe subirse** al repositorio.
+> ⚠️ The `.env` file is in `.gitignore` and **must not be committed**.
 
 ---
 
-## ▶️ Uso
+## ▶️ Usage
 
 ```bash
 python main.py
 ```
 
-1. Pulsa **Explorar** y selecciona un video (`.mp4`, `.mkv`, `.avi`).
-2. Pulsa **GENERAR CLIPS**.
-3. Espera a que termine la transcripción, el análisis y el render.
-4. Los clips finales aparecen en la carpeta **`clips_generados/`**.
+1. **Drag a video** onto the drop zone, or **click it** to choose one (`.mp4`, `.mkv`, `.avi`).
+2. Click **GENERATE CLIPS**.
+3. Wait for transcription, analysis and rendering to finish.
+4. The final clips appear in the **`clips_generados/`** folder.
 
 ---
 
-## 📦 Generar ejecutable (opcional)
+## 📦 Build an executable (optional)
 
 ```bash
 pyinstaller AutoClip.spec
 ```
 
-El ejecutable quedará en `dist/`.
+The executable is generated in `dist/`.
 
 ---
 
-## 🌐 Traducciones (i18n)
+## 🌐 Translations (i18n)
 
-La interfaz usa el sistema nativo de Qt (`tr()` + `QTranslator`). El idioma fuente
-es español; el inglés vive en `src/ui/i18n/app_en.ts` (editable) compilado a `.qm`.
+The UI uses Qt's native system (`tr()` + `QTranslator`). The source language is
+Spanish; English lives in `src/ui/i18n/app_en.ts` (editable) compiled to `.qm`.
 
-Para regenerar tras cambiar textos de la UI:
+To regenerate after changing UI texts:
 
 ```bash
-# 1. Extraer los textos nuevos desde el código a los .ts
-pyside6-lupdate src/ui/app.py -ts src/ui/i18n/app_en.ts
-# 2. Traducir en el .ts (a mano o con Qt Linguist) y compilar a .qm
+# 1. Extract new texts from the code into the .ts
+pyside6-lupdate src/ui/app.py src/ui/drop_zone.py -ts src/ui/i18n/app_en.ts
+# 2. Translate the .ts (by hand or with Qt Linguist) and compile to .qm
 pyside6-lrelease src/ui/i18n/app_en.ts -qm src/ui/i18n/app_en.qm
 ```
 
 ---
 
-## 📁 Carpetas generadas
+## 📁 Generated folders
 
-| Carpeta | Contenido |
+| Folder | Contents |
 |---|---|
-| `models/` | Modelos de Whisper descargados (se crean al primer uso). |
-| `temp/` | Archivos temporales (transcripción, subtítulos, video intermedio). |
-| `clips_generados/` | **Clips finales listos para publicar.** |
+| `models/` | Downloaded Whisper models (created on first run). |
+| `temp/` | Temporary files (transcription, subtitles). |
+| `clips_generados/` | **Final clips ready to publish.** |
 
 ---
 
-## 🛠️ Tecnologías
+## 🛠️ Tech stack
 
 PySide6 · faster-whisper · google-genai (Gemini) · ffmpeg (imageio-ffmpeg)
+
+---
+
+## 📄 License
+
+Copyright (C) 2026 fauregalliard.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the **GNU General Public License v3.0** as published by the Free
+Software Foundation. It is distributed WITHOUT ANY WARRANTY. See [LICENSE](LICENSE)
+for the full text.
+
+> Copyleft: any modified version you distribute must also be released under the
+> GPL-3.0, keeping the source open.
