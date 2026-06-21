@@ -44,8 +44,8 @@ _TRANSCRIPTION_LANGUAGES = {
 
 # Idiomas de la interfaz (etiqueta -> código). "es" es el idioma fuente (sin .qm).
 _UI_LANGUAGES = {
-    "Español": "es",
-    "English": "en",
+    "Es": "es",
+    "En": "en",
 }
 
 # Carpeta con los .qm compilados.

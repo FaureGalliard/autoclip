@@ -29,4 +29,32 @@ STYLE_SHEET = """
     }
 
     QTextEdit { border: 1px solid #dcdde1; background-color: #ffffff; border-radius: 8px; font-family: 'Consolas', monospace; font-size: 12px; color: #4a5568; padding: 10px;}
+
+    QComboBox {
+        border: 2px solid #dcdde1;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background-color: #ffffff;
+        color: #2c3e50;
+        font-size: 13px;
+        min-height: 20px;
+    }
+    QComboBox:hover { border: 2px solid #445ade; }
+    QComboBox:disabled { background-color: #f0f1f4; color: #a0a5ad; }
+    QComboBox::drop-down { border: none; width: 24px; }
+    QComboBox::down-arrow {
+        image: none;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #7f8c8d;
+        margin-right: 8px;
+    }
+    QComboBox QAbstractItemView {
+        border: 1px solid #dcdde1;
+        background-color: #ffffff;
+        color: #2c3e50;
+        selection-background-color: #445ade;
+        selection-color: #ffffff;
+        outline: none;
+    }
 """
