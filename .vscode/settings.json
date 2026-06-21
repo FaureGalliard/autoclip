@@ -1,0 +1,13 @@
+{
+  // Los .ts de Qt son XML (Translation Source), no TypeScript.
+  // Esto evita que el language server de TS los analice y tire errores falsos.
+  "files.associations": {
+    "**/i18n/*.ts": "xml"
+  },
+
+  // Ocultar artefactos generados del explorador.
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.egg-info": true
+  }
+}

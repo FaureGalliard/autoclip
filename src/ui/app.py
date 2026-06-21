@@ -14,10 +14,8 @@ from PySide6.QtCore import (
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
-    QFileDialog,
     QHBoxLayout,
     QLabel,
-    QLineEdit,
     QMainWindow,
     QProgressBar,
     QPushButton,
@@ -27,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from application.generate_clips import GenerateClipsUseCase
+from ui.drop_zone import DropZone
 from ui.styles import STYLE_SHEET
 from ui.worker import GenerateClipsWorker
 
@@ -97,14 +96,8 @@ class AutoClipApp(QMainWindow):
 
         self.lbl_video = QLabel()
         layout.addWidget(self.lbl_video)
-        file_layout = QHBoxLayout()
-        self.file_path_input = QLineEdit()
-        self.file_path_input.setReadOnly(True)
-        self.btn_browse = QPushButton()
-        self.btn_browse.clicked.connect(self.browse_file)
-        file_layout.addWidget(self.file_path_input)
-        file_layout.addWidget(self.btn_browse)
-        layout.addLayout(file_layout)
+        self.drop_zone = DropZone()
+        layout.addWidget(self.drop_zone)
 
         self.lbl_audio = QLabel()
         layout.addWidget(self.lbl_audio)
@@ -137,6 +130,18 @@ class AutoClipApp(QMainWindow):
         self.footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.footer.setStyleSheet("font-size: 12px; color: #95a5a6;")
         layout.addWidget(self.footer)
+
+        # UX: cursor de mano en controles interactivos.
+        for widget in (self.btn_start, self.lang_combo, self.ui_lang_combo):
+            widget.setCursor(Qt.CursorShape.PointingHandCursor)
+
+        # UX: "Generar" solo se habilita cuando hay un video seleccionado.
+        self.drop_zone.pathChanged.connect(self._update_start_enabled)
+        self._update_start_enabled()
+
+    def _update_start_enabled(self) -> None:
+        if not self.is_processing:
+            self.btn_start.setEnabled(bool(self.drop_zone.path()))
 
     # --- Internacionalización (i18n nativa de Qt) ---
     def _on_ui_language_changed(self) -> None:
@@ -172,7 +177,6 @@ class AutoClipApp(QMainWindow):
         self.lbl_video.setText(f"<b>{video_label}</b>")
         audio_label = self.tr("Idioma del audio:")
         self.lbl_audio.setText(f"<b>{audio_label}</b>")
-        self.btn_browse.setText(self.tr("Explorar"))
         self.btn_start.setText(self.tr("GENERAR CLIPS"))
         developed_by = self.tr("Desarrollado por")
         self.footer.setText(
@@ -184,15 +188,17 @@ class AutoClipApp(QMainWindow):
             self.current_status_msg = self.tr("Listo para empezar")
             self.status_label.setText(self.current_status_msg)
 
-    def browse_file(self) -> None:
-        filename, _ = QFileDialog.getOpenFileName(
-            self,
+        # Textos de la zona de arrastre (idle + título/filtro del diálogo).
+        self.drop_zone.set_texts(
+            self.tr("Arrastra un video aquí o haz clic para elegir"),
             self.tr("Seleccionar Video"),
-            "",
             self.tr("Videos (*.mp4 *.mkv *.avi)"),
         )
-        if filename:
-            self.file_path_input.setText(filename)
+
+        # Tooltips (también traducibles).
+        self.btn_start.setToolTip(self.tr("Genera los clips verticales"))
+        self.lang_combo.setToolTip(self.tr("Idioma hablado en el video"))
+        self.ui_lang_combo.setToolTip(self.tr("Idioma de la aplicación"))
 
     def update_spinner(self) -> None:
         if self.is_processing:
@@ -213,13 +219,13 @@ class AutoClipApp(QMainWindow):
         self.anim.start()
 
     def start_processing(self) -> None:
-        path = self.file_path_input.text()
+        path = self.drop_zone.path()
         if not path:
             return
 
         self.is_processing = True
         self.btn_start.setEnabled(False)
-        self.btn_browse.setEnabled(False)
+        self.drop_zone.setEnabled(False)
         self.lang_combo.setEnabled(False)
         self.log_output.clear()
 
@@ -233,8 +239,8 @@ class AutoClipApp(QMainWindow):
         self.is_processing = False
         icon = "✅" if success else "⚠️"
         self.status_label.setText(f"{icon} {msg}")
-        self.btn_start.setEnabled(True)
-        self.btn_browse.setEnabled(True)
+        self.drop_zone.setEnabled(True)
         self.lang_combo.setEnabled(True)
+        self._update_start_enabled()
         done_label = self.tr("Finalizado")
         self.log_output.append(f"\n{done_label}: {msg}")
